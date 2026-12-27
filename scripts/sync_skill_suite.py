@@ -32,6 +32,11 @@ def sync(check=False):
     if not destination.is_file() or destination.read_bytes()!=source.read_bytes():errors.append(str(destination.relative_to(ROOT)))
    else:destination.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(source,destination)
   for source in sorted((base/'references').glob('*')):
+   # 各技能有自己的案例与边界。校验归属，不能用路由技能的文档覆盖。
+   if source.name in {'anti-patterns.md','faq-deep.md'}:
+    guide=target/'references'/source.name
+    if not guide.is_file() or guide.is_symlink() or target.name not in guide.read_text():errors.append(str(guide.relative_to(ROOT)))
+    continue
    if source.name in {'commands.json','scenario.md'} or not source.is_file():continue
    destination=target/'references'/source.name
    data=source.read_bytes() if source.suffix == '.json' else source.read_text().replace(base.name,target.name).encode()

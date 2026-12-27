@@ -11,9 +11,10 @@ def load(name,scripts=None):
  spec=importlib.util.spec_from_file_location('tcp_test_'+name,(scripts or SCRIPTS)/(name+'.py'));module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);return module
 class TCPPreflight(unittest.TestCase):
  def test_invalid_public_tcp_configuration_never_installs(self):
-  for scripts in sorted(SCRIPTS.parents[1].glob('*/scripts')):
+  from public_entries import public_entries
+  for entry_skill, scripts in public_entries():
    for argv in [['serve','--port','bad'],['serve','--port','65536'],['serve','--port','0','--control-token','bad']]:
-    with self.subTest(skill=scripts.parent.name,argv=argv):
+    with self.subTest(skill=entry_skill,argv=argv):
      cli=load('cli',scripts);original=importlib.util.spec_from_file_location;calls=[]
      def observe(name,path,*args,**kwargs):
       spec=original(name,path,*args,**kwargs);execute=spec.loader.exec_module

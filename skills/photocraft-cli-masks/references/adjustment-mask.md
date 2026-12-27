@@ -1,8 +1,8 @@
 # 可编辑蒙版与局部亮度调整 / Editable mask and local brightness
 
-本技能自带成对计划，单独安装即可运行；当前为源候选，固定安装验收尚未完成。
+本技能自带成对计划，单独安装后需配套执行技能才能运行；当前为源候选，固定安装验收尚未完成。
 
-设置 SKILL_DIR 为本 SKILL.md 的实际目录。用公开 workflow.py 调用 examples/adjustment-mask-create.json，另存新 output。首次调用会使用本技能安装器下载固定原生运行时；无需兄弟技能目录。
+设置 SKILL_DIR 为本 SKILL.md 的实际目录。用公开 workflow.py 调用 examples/adjustment-mask-create.json，另存新 output。`HARNESS_DIR` 必须来自实际加载的 photocraft-harness。首次获准执行时由该技能的安装器下载固定原生运行时，不猜测相邻路径。
 
 ```bash
 python3 -I -B "$HARNESS_DIR/scripts/workflow.py" "$SKILL_DIR/examples/adjustment-mask-create.json" --output /absolute/new-delivery

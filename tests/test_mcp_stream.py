@@ -7,7 +7,8 @@ def load(name,scripts=SCRIPTS):
  spec=importlib.util.spec_from_file_location('stream_test_'+name,scripts/(name+'.py'));m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);return m
 class PublicStreamPreflight(unittest.TestCase):
  def test_invalid_first_stream_message_never_installs_or_launches(self):
-  for scripts in sorted(SCRIPTS.parents[1].glob('*/scripts')):
+  from public_entries import public_entries
+  for entry_skill, scripts in public_entries():
    for raw in ['{"id":1,"id":2,"method":"tools/call"}\n',json.dumps({'jsonrpc':'2.0','id':1,'method':'tools/call','params':{'name':'command_run','arguments':{'id':'layer.new.layer','params':{'opacity':'bad'}}}})+'\n']:
     with self.subTest(raw=raw):
      for extra in [[],['--help'],['-h']]:

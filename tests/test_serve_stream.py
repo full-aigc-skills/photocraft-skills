@@ -15,9 +15,10 @@ def load(name,scripts=None):
 
 class PublicServePreflight(unittest.TestCase):
  def test_invalid_first_request_never_installs_or_launches(self):
-  for scripts in sorted(SCRIPTS.parents[1].glob('*/scripts')):
+  from public_entries import public_entries
+  for entry_skill, scripts in public_entries():
    for raw in ['{"id":1,"id":2,"method":"doc.new"}\n',json.dumps({'id':1,'method':'engine.execute','params':{'command':'layer.new.layer','params':{'opacity':'bad'}}})+'\n']:
-    with self.subTest(skill=scripts.parent.name,raw=raw):
+    with self.subTest(skill=entry_skill,raw=raw):
      cli=load('cli',scripts);original=importlib.util.spec_from_file_location;calls=[]
      def observe(name,path,*args,**kwargs):
       spec=original(name,path,*args,**kwargs);execute=spec.loader.exec_module

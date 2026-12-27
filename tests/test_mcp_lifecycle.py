@@ -31,11 +31,12 @@ class MCPPreflightLifecycle(unittest.TestCase):
     def test_lifecycle_invalid_first_messages_refuse_before_install_in_harness(self):
         with tempfile.TemporaryDirectory() as temporary:
             root=Path(temporary);observer=root/'observer.py';observer.write_text(OBSERVER)
-            for scripts in sorted((ROOT/'skills').glob('*/scripts')):
+            from public_entries import public_entries
+            for entry_skill, scripts in public_entries():
                 # 执行实现唯一收敛在 harness；领域技能不再自带脚本目录。
                 self.assertEqual(scripts.parent.name,'photocraft-harness')
                 for raw,path in invalid_messages():
-                    with self.subTest(skill=scripts.parent.name,path=path):
+                    with self.subTest(skill=entry_skill,path=path):
                         counts=root/'counts.json';result=subprocess.run([sys.executable,'-I','-B',str(observer),str(scripts/'cli.py'),str(counts),'--runtime-home',str(root/'runtime'),'--','mcp'],input=raw+'\n',capture_output=True,text=True,timeout=20)
                         self.assertEqual(json.loads(counts.read_text()),{'install':0,'session':0},result.stderr[-500:])
                         self.assertEqual(result.returncode,1,result.stdout[-500:]);detail=json.loads(result.stdout)['error']['data'];self.assertEqual(detail['fieldPath'],path);self.assertEqual(detail['outcome'],'not_executed');self.assertEqual(detail['phase'],'validation');self.assertFalse(detail['replayAllowed']);self.assertFalse((root/'runtime').exists())

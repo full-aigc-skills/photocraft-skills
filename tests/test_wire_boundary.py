@@ -62,9 +62,10 @@ class ProtocolPreflight(unittest.TestCase):
     def test_invalid_initialization_never_installs_in_harness_entries(self):
         with tempfile.TemporaryDirectory() as temporary:
             root=Path(temporary);observer=root/'observer.py';observer.write_text(OBSERVER)
-            for scripts in sorted((ROOT/'skills').glob('*/scripts')):
+            from public_entries import public_entries
+            for entry_skill, scripts in public_entries():
                 for params,path in invalid_initializations():
-                    with self.subTest(skill=scripts.parent.name,path=path):
+                    with self.subTest(skill=entry_skill,path=path):
                         counts=root/'counts.json';request={'jsonrpc':'2.0','id':1,'method':'initialize','params':params}
                         result=subprocess.run([sys.executable,'-I','-B',str(observer),str(scripts/'cli.py'),str(counts),'--runtime-home',str(root/'runtime'),'--','mcp'],input=json.dumps(request)+'\n',capture_output=True,text=True,timeout=20)
                         self.assertEqual(json.loads(counts.read_text()),{'install':0,'session':0},result.stderr[-500:])
@@ -119,13 +120,14 @@ class ProtocolPreflight(unittest.TestCase):
     def test_escaped_surrogates_are_rejected_before_install_in_harness_editing_entries(self):
         with tempfile.TemporaryDirectory() as temporary:
             root=Path(temporary);observer=root/'observer.py';observer.write_text(OBSERVER);plan=root/'plan.json'
-            for scripts in sorted((ROOT/'skills').glob('*/scripts')):
+            from public_entries import public_entries
+            for entry_skill, scripts in public_entries():
                 for entry,raw,path in [('mcp',r'{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"doc_new","arguments":{"name":"\ud800"}}}','$.params.arguments.name'),
                                        ('serve',r'{"id":1,"method":"doc.new","params":{"name":"\udc00"}}','$.params.name'),
                                        ('workflow',r'{"document":{"width":16,"height":16},"operations":[{"command":"type.create","params":{"text":"\ud800"}}]}','$.operations[0].params.text'),
                                        ('commands',r'{"schema":"craft-command-plan/v1","operations":[{"tool":"doc_new","params":{"name":"\ud800"}}]}','$.operations[0].params.name'),
                                        ('desktop',r'{"schema":"craft-command-plan/v1","operations":[{"tool":"doc_new","params":{"name":"\ud800"}}]}','$.operations[0].params.name')]:
-                    with self.subTest(skill=scripts.parent.name,entry=entry):
+                    with self.subTest(skill=entry_skill,entry=entry):
                         counts=root/'counts.json';flags=['--runtime-home',str(root/'runtime')]
                         if entry in {'mcp','serve'}:
                             script=scripts/'cli.py';flags+=['--',entry];input=raw+'\n'

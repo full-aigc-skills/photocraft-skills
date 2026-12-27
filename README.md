@@ -1,5 +1,9 @@
 # PhotoCraft Skills
 
+## v0.1.0-dev.61
+
+The skills include Chinese task examples, input checks, recovery steps and review criteria. Verify installation, tool availability and the requested output separately. The CLI and MCP runtime versions are unchanged.
+
 Source dev.60 converges the duplicated execution payload of the 13 domain skills into a single built-in **photocraft-harness** skill: the shared scripts (12 documented entry points and execution-contract JSON) now exist once, and domain skills become thin documentation that routes execution to the harness by name (`HARNESS_DIR`). Repository tests and the sync script are updated for the new layout; target-platform and host acceptance remain open; this is a development release.
 
 Source dev.59 candidate adds a public task session for incremental command plans: one owned instance, fixed task root, separate stage outputs, bound capability identity and fail-closed continuation. Actual headless and signed-desktop five-stage create/revise/close/reopen/save use one instance per mode and preserve prior projects. Full shared ownership and V1 remain open. [Contract](docs/PhotoCraft-Task-Session.md).

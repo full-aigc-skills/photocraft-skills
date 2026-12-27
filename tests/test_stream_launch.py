@@ -34,10 +34,11 @@ def load(name):
 
 class StreamLaunchPreflight(unittest.TestCase):
     def test_invalid_roots_and_missing_values_are_rejected_before_install(self):
-        for scripts in sorted((ROOT/'skills').glob('*/scripts')):
+        from public_entries import public_entries
+        for entry_skill, scripts in public_entries():
             # 执行实现唯一收敛在 harness；公开入口只保留一份正典。
             self.assertEqual(scripts.parent.name,'photocraft-harness')
-            with self.subTest(skill=scripts.parent.name):
+            with self.subTest(skill=entry_skill):
                 self.check_invalid_launch(scripts)
 
     def check_invalid_launch(self, scripts):
